@@ -6,7 +6,17 @@ on:
   pull_request:
     branches: [ "main" ]
 
+# A new push to the same branch cancels the older run
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# The pipeline only reads the code, so it gets read-only access
+permissions:
+  contents: read
+
 jobs:
+  # Stage 1: fast checks. Fail here before spending time on Docker.
   test:
     runs-on: ubuntu-latest
 
@@ -34,4 +44,49 @@ jobs:
 
       - name: Run unit tests
         run: uv run pytest tests/
-         
+
+  # Stage 2: build the real image and check that it starts and scores a domain.
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: phishguard:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Start the container
+        run: docker run -d --name phishguard -p 8000:8000 phishguard:ci
+
+      # Retries until the app is up, fails the job if it never answers.
+      # jq -e fails the step when the model did not load.
+      - name: Smoke test /health (model must be loaded)
+        run: >
+          curl --fail --silent --show-error
+          --retry 30 --retry-delay 2 --retry-connrefused
+          http://localhost:8000/health
+          | jq -e '.status == "ok" and .model_loaded == true'
+
+      # End-to-end check of the model inside the container, not only that the server is up
+      - name: Smoke test /api/score (probability must be between 0 and 1)
+        run: >
+          curl --fail --silent --show-error
+          -X POST http://localhost:8000/api/score
+          -H 'Content-Type: application/json'
+          -d '{"domain": "example.com"}'
+          | jq -e '.phishing_probability >= 0 and .phishing_probability <= 1'
+
+      - name: Show container logs if something failed
+        if: failure()
+        run: docker logs phishguard
