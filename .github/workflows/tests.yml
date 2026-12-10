@@ -89,6 +89,10 @@ jobs:
           -d '{"domain": "example.com"}'
           | jq -e '.phishing_probability >= 0 and .phishing_probability <= 1'
 
+      # Regression test: the app must not run as root
+      - name: Check that the container runs as a non-root user
+        run: test "$(docker exec phishguard whoami)" = "appuser"
+
       - name: Show container logs if something failed
         if: failure()
         run: docker logs phishguard
