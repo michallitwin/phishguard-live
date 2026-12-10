@@ -69,12 +69,14 @@ jobs:
       - name: Start the container
         run: docker run -d --name phishguard -p 8000:8000 phishguard:ci
 
-      # Retries until the app is up, fails the job if it never answers.
+      # The app needs a few seconds to load the model, and until then Docker resets
+      # the connection. --retry-all-errors retries that too; the plain --retry does
+      # not. The job still fails if the app never answers.
       # jq -e fails the step when the model did not load.
       - name: Smoke test /health (model must be loaded)
         run: >
           curl --fail --silent --show-error
-          --retry 30 --retry-delay 2 --retry-connrefused
+          --retry 30 --retry-delay 2 --retry-all-errors
           http://localhost:8000/health
           | jq -e '.status == "ok" and .model_loaded == true'
 
