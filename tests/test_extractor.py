@@ -1,6 +1,6 @@
 import pytest
 
-from src.features.extractor import DomainFeatureExtractor, extract_features
+from src.features.extractor import DomainFeatureExtractor, extract_features, normalize_domain
 
 
 @pytest.fixture
@@ -44,6 +44,10 @@ def test_known_phishing_pattern_scores_high_brand_similarity(extractor):
     assert features["brand_sim"] > 0.4
     assert features["keywords"] >= 1
     assert features["suspicious_tld"] == 1
+
+
+def test_normalize_keeps_domain_when_www_is_the_name():
+    assert normalize_domain("WWW.com") == "www.com"
 
 
 def test_extract_features_backward_compatible_function():

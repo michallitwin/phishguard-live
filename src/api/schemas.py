@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator
 
-from src.features.extractor import DomainFeatureExtractor
+from src.features.extractor import DomainFeatureExtractor, normalize_domain
 
 _validator_extractor = DomainFeatureExtractor()
 
@@ -18,6 +18,7 @@ class DomainRequest(BaseModel):
     @field_validator("domain")
     @classmethod
     def validate_domain_format(cls, v: str) -> str:
+        v = normalize_domain(v)
         if not _validator_extractor.is_valid_domain(v):
             raise ValueError("Invalid domain format — must look like a real domain (e.g. example.com)")
         return v
@@ -42,7 +43,7 @@ class HealthResponse(BaseModel):
 class ModelMetricsResponse(BaseModel):
     """Metrics from the latest model training."""
     model_name: str = Field(
-        examples=["Random Forest"],
+        examples=["XGBoost"],
         description="Name of the deployed machine learning model",
     )
     f1_phishing: float = Field(

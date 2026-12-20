@@ -14,13 +14,16 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.config import FEATURE_PROFILES_PATH as PROFILES_CONFIG
-from src.config import PROFILE_MODELS_URL, PROFILES_DIR
-from src.features.extractor import DomainFeatureExtractor
+from src.config import MODEL_CONFIG, PROFILE_MODELS_URL, PROFILES_DIR
+from src.features.extractor import DomainFeatureExtractor, normalize_domain
 
 st.set_page_config(page_title="PhishGuard Live", page_icon="🛡️")
 st.title("🛡️ PhishGuard Live")
 st.caption("Phishing domain detection based on domain structure")
 
+
+# Same decision threshold as the API, so both label a score the same way.
+PHISHING_THRESHOLD = MODEL_CONFIG["phishing_threshold"]
 
 MODEL_OPTIONS = {
     "XGBoost": "xgboost",
@@ -82,7 +85,7 @@ model_slug = MODEL_OPTIONS[selected_model_label]
 feature_cols = profiles[selected_profile]
 model = load_model(model_slug, selected_profile, tfidf_tag)
 
-domain = st.text_input("Enter a domain to check", placeholder="e.g. paypal-verify-login.tk")
+domain = normalize_domain(st.text_input("Enter a domain to check", placeholder="e.g. paypal-verify-login.tk"))
 
 if st.button("Check", type="primary") and domain:
     if not extractor.is_valid_domain(domain):
@@ -98,11 +101,9 @@ if st.button("Check", type="primary") and domain:
         else:
             X = structured
 
-        prediction = model.predict(X)
         proba = model.predict_proba(X)[0][phishing_idx]
-        label = le.inverse_transform(prediction)[0]
 
-        if label == "phishing":
+        if proba >= PHISHING_THRESHOLD:
             st.error(f"⚠️ PHISHING — probability: {proba:.1%}")
         else:
             st.success(f"✅ LEGIT — phishing probability: {proba:.1%}")

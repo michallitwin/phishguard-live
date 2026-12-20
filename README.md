@@ -41,7 +41,7 @@ flowchart LR
 ```
 
 - **REST API**: one benchmarked production model, fixed threshold.
-- **Streamlit**: 3 architectures × 3 feature profiles × with/without TF-IDF (18 variants) compared side by side. Not used by the API. The demo uses the default 0.5 threshold, so its label can differ from the API's.
+- **Streamlit**: 3 architectures × 3 feature profiles × with/without TF-IDF (18 variants) compared side by side. Not used by the API. Uses the same 0.25 threshold as the API.
 - **Features (106)**: length, digits, hyphens, brand similarity, suspicious TLD, phishing keywords + 100 character n-grams (TF-IDF).
 
 ## 🖥️ Live demo
@@ -95,8 +95,8 @@ curl -X POST http://localhost:8000/api/score \
 | Problem found | Fix | Outcome |
 |---|---|---|
 | **Shortcut learning**: model relied 66% on domain length alone | Expanded keyword/TLD config (crypto terms, free-hosting platforms) | TLD and keywords now contribute; in the current model (with TF-IDF) length is about 6% of feature importance |
-| **Data artifact**: many phishing domains had a stray `www.` prefix, legit almost none, which inflated TF-IDF results | Stripped when the OpenPhish feed is loaded (`src/data/openphish.py`) | The model can no longer use the prefix as a shortcut |
-| **False positive on a benign domain**: a Random Forest demo variant scored `google.com` as 63% phishing | Regularization added to the search grids: `max_features` (Random Forest, Gradient Boosting), `subsample` (Gradient Boosting), `reg_alpha`/`reg_lambda` (XGBoost) | That variant's score for `google.com` fell to 40%; the production XGBoost model gives 2% |
+| **Data artifact**: many phishing domains had a stray `www.` prefix, legit almost none, which inflated TF-IDF results | Stripped when the OpenPhish feed is loaded, and from every domain sent to the API or the demo | The model can no longer use the prefix as a shortcut |
+| **False positive on a benign domain**: a Random Forest demo variant scored `google.com` as 63% phishing | Regularization added to the search grids: `max_features` (Random Forest, Gradient Boosting), `subsample` (Gradient Boosting), `reg_alpha`/`reg_lambda` (XGBoost) | The production XGBoost model scores `google.com` at 2%; several Random Forest and Gradient Boosting demo variants still flag it |
 | **Multi-segment TLD bug**: `pages.dev` never matched | `endswith("." + tld)` instead of last segment | `ledger-login.pages.dev` now caught (98%) |
 | **Campaign leakage**: near-duplicate domains from one automated campaign | Documented, not yet fixed (split is not grouped by campaign) | Test scores may be optimistic |
 
@@ -134,7 +134,7 @@ tests/
 
 ## ✅ Tests
 
-13 tests: 7 unit tests for the feature extractor and 6 API tests with FastAPI `TestClient` (health check, valid domain, invalid domains → 422, metrics). CI on GitHub Actions runs Ruff and pytest on pushes to `main` and on pull requests targeting `main`.
+17 tests: 8 unit tests for the feature extractor and 9 API tests with FastAPI `TestClient` (health check, valid domain, invalid domains → 422, input normalization, metrics). CI on GitHub Actions runs Ruff and pytest on pushes to `main` and on pull requests targeting `main`.
 
 ```bash
 uv run pytest -v

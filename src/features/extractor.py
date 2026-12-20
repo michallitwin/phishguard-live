@@ -11,6 +11,17 @@ DEFAULT_CONFIG_PATH = (
     Path(__file__).resolve().parents[2] / "config" / "features.json"
 )
 
+def normalize_domain(domain: str) -> str:
+    """Returns the domain in the form the model was trained on.
+
+    Strips whitespace, lowercases, and drops a leading "www." (unless that
+    would leave a bare TLD, e.g. "www.com").
+    """
+    domain = domain.strip().lower()
+    without_www = domain.removeprefix("www.")
+    return without_www if "." in without_www else domain
+
+
 class DomainFeatureExtractor:
     """Extracts numerical and lexical features from domain strings."""
 
