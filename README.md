@@ -85,6 +85,8 @@ uv run app/_collect_openphish.py
 ```
 Each run adds URLs not seen before to `data/raw/openphish_domains.csv` (`url, domain, first_seen, source`). URLs without a valid domain are kept with an empty `domain`. If the download fails, the script exits with code 1 and leaves the history unchanged. The file is git-ignored because the [OpenPhish terms](https://openphish.com/terms.html) do not allow redistributing the feed.
 
+In practice this runs on GitHub Actions: a workflow in a separate private repo checks out this code from `main` twice a day (07:17 and 19:17 UTC, or on demand) and commits new URLs there. The collected data is never stored in this repo. A failed download fails the workflow before the commit, so the history stays unchanged.
+
 ## 🔌 API usage
 
 ```bash
