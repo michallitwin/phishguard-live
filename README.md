@@ -79,6 +79,12 @@ Retrain the 18 demo models yourself (optional, needs the dataset from the retrai
 uv run app/_train_profiles.py
 ```
 
+Collect a history of OpenPhish URLs (optional, not used for training yet):
+```bash
+uv run app/_collect_openphish.py
+```
+Each run adds URLs not seen before to `data/raw/openphish_domains.csv` (`url, domain, first_seen, source`). URLs without a valid domain are kept with an empty `domain`. If the download fails, the script exits with code 1 and leaves the history unchanged. The file is git-ignored because the [OpenPhish terms](https://openphish.com/terms.html) do not allow redistributing the feed.
+
 ## 🔌 API usage
 
 ```bash
@@ -119,6 +125,7 @@ curl -X POST http://localhost:8000/api/score \
 ```
 app/                     # entrypoint scripts
 ├── _build_dataset.py
+├── _collect_openphish.py # adds new feed URLs to the local history
 ├── _train_models.py     # production model
 ├── _train_profiles.py   # 18 exploratory models
 ├── _predict.py          # quick scoring of sample domains
@@ -134,7 +141,7 @@ tests/
 
 ## ✅ Tests
 
-17 tests: 8 unit tests for the feature extractor and 9 API tests with FastAPI `TestClient` (health check, valid domain, invalid domains → 422, input normalization, metrics). CI on GitHub Actions runs Ruff and pytest on pushes to `main` and on pull requests targeting `main`.
+32 tests: 8 unit tests for the feature extractor, 9 API tests with FastAPI `TestClient` (health check, valid domain, invalid domains → 422, input normalization, metrics) and 15 offline tests for OpenPhish collection and dataset building. CI on GitHub Actions runs Ruff and pytest on pushes to `main` and on pull requests targeting `main`.
 
 ```bash
 uv run pytest -v
