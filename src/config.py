@@ -18,6 +18,7 @@ PROFILES_DIR = MODELS_DIR / "profiles"
 # Data
 DATASET_PATH = DATA_DIR / "processed" / "dataset.csv"
 TRANCO_CACHE_PATH = DATA_DIR / "raw" / "tranco_top1m.csv"
+PHISHING_HISTORY_PATH = DATA_DIR / "raw" / "openphish_domains.csv"
 
 # Production model artifacts
 MODEL_PATH = MODELS_DIR / "phishing_model.joblib"
