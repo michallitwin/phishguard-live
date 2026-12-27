@@ -22,7 +22,7 @@ Read both before you plan or change anything. If the documents and the code disa
 ## Known pitfalls
 
 - **The collector runs from `main`.** A workflow in a separate private repo checks out this repo twice a day, installs it with `uv sync --frozen --no-dev --python 3.13` and runs `app/_collect_openphish.py`. Renaming the script, moving `data/raw/openphish_domains.csv` or changing its columns breaks collection, and no test here checks the workflow itself. If a change needs the workflow or the stored CSV to change too, say so before it is merged.
-- **`data/processed/dataset.csv` cannot be rebuilt.** The current model was trained on it, it exists only locally, and `app/_build_dataset.py` overwrites it with a new feed and an unseeded random sample. Copy it before you run that script.
+- **`data/processed/dataset.csv` cannot be rebuilt.** The current model was trained on it, git ignores it, and `app/_build_dataset.py` overwrites it with a new feed and an unseeded random sample. A backup is in the private data repo. Never overwrite that backup.
 - **Training overwrites the production model.** `app/_train_models.py` replaces the model, encoder, vectorizer and metrics in `models/`. For an experiment, call `run_pipeline()` with other output paths.
 - **`config/` is shared by training and serving.** Changing brands, TLDs or keywords in `config/features.json` changes the inputs of a model that is already trained. Retrain after such a change. The same goes for the feature columns in `config/model_config.json`.
 - **`score_domain()` does not normalize its input.** The API and the demo call `normalize_domain()` first. Any new caller must do the same.
