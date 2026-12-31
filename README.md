@@ -145,7 +145,7 @@ AGENTS.md                # instructions for coding agents (CLAUDE.md imports it)
 
 ## ✅ Tests
 
-35 tests: 8 unit tests for the feature extractor, 9 API tests with FastAPI `TestClient` (health check, valid domain, invalid domains → 422, input normalization, metrics), 15 offline tests for OpenPhish collection and dataset building, and 3 tests that run the whole Streamlit page with small test models. CI on GitHub Actions runs Ruff (lint and format), mypy and pytest on pushes to `main` and on pull requests targeting `main`.
+37 tests: 8 unit tests for the feature extractor, 9 API tests with FastAPI `TestClient` (health check, valid domain, invalid domains → 422, input normalization, metrics), 15 offline tests for OpenPhish collection and dataset building, 3 tests that run the whole Streamlit page with small test models, and 2 tests that run the training pipeline on a made-up dataset. CI on GitHub Actions runs Ruff (lint and format), mypy and pytest on pushes to `main` and on pull requests targeting `main`.
 
 ```bash
 uv run ruff check .
