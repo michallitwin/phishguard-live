@@ -13,10 +13,11 @@ SOURCE = "openphish"
 
 class UpdateStats(NamedTuple):
     """Counts from a single history update."""
-    fetched: int   # URLs in the feed
-    new: int       # URLs added to the history (including rejected ones)
+
+    fetched: int  # URLs in the feed
+    new: int  # URLs added to the history (including rejected ones)
     rejected: int  # URLs in the feed without a valid domain
-    total: int     # URLs in the history after the update
+    total: int  # URLs in the history after the update
 
 
 def load_history(path: Path = PHISHING_HISTORY_PATH) -> list[dict[str, str]]:

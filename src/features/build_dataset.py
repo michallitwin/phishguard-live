@@ -33,7 +33,6 @@ def build_labeled_rows(domains: set[str], label: str) -> list[dict]:
     return rows
 
 
-
 def build_dataset() -> pd.DataFrame:
     """
     Builds a dataset by combining fetched phishing domains and sampled legitimate domains.
@@ -65,5 +64,3 @@ def save_dataset(df: pd.DataFrame) -> None:
     """
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUTPUT_PATH, index=False)
-
-

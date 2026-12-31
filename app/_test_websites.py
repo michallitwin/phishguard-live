@@ -16,20 +16,17 @@ TEST_SET = [
     ("chatgpt.buzz", "phishing"),
     ("googl3.scam", "phishing"),
     ("paypal.cfd", "phishing"),
-
     # --- phishing: LONGER (classic pattern, for comparison) ---
     ("paypal-verify-login-secure.tk", "phishing"),
     ("gooogle-account-update.scam", "phishing"),
     ("microsoft-support-portal-verify.top", "phishing"),
     ("apple-id-locked-verify-now.xyz", "phishing"),
-
     # --- legit: SHORT, well-known---
     ("google.com", "legit"),
     ("apple.com", "legit"),
     ("paypal.com", "legit"),
     ("github.com", "legit"),
     ("mozilla.com", "legit"),
-
     # --- legit: LONGER, well-known  ---
     ("wikipedia.org", "legit"),
     ("developer.mozilla.org", "legit"),
@@ -51,14 +48,15 @@ for domain, expected in TEST_SET:
     marker = "✅" if is_correct else "❌"
     print(f"{marker} {domain:50s} expected={expected:10s} got={predicted:10s} ({result['phishing_probability']:.1%})")
 
-
-    results.append({
-        "domain": domain,
-        "expected": expected,
-        "predicted": predicted,
-        "phishing_probability": result["phishing_probability"],
-        "correct": is_correct,
-    })
+    results.append(
+        {
+            "domain": domain,
+            "expected": expected,
+            "predicted": predicted,
+            "phishing_probability": result["phishing_probability"],
+            "correct": is_correct,
+        }
+    )
 
 accuracy = correct / len(TEST_SET)
 print(f"\nAccuracy on manual test set: {correct}/{len(TEST_SET)} ({accuracy:.1%})")

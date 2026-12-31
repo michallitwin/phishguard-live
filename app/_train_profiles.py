@@ -2,6 +2,7 @@
 tuning) separately for each feature profile (core6/extended9/minimal3), with
 and without TF-IDF. Saves each variant to models/profiles/ for use in the
 Streamlit demo — does NOT touch the production model."""
+
 import json
 import logging
 import sys
@@ -117,7 +118,11 @@ def main() -> None:
                 results[profile_name][tfidf_tag][model_name] = {"best_params": grid.best_params_, **metrics}
                 logger.info(
                     "[%s][%s] F1=%.3f AUC=%.3f -> Saved: %s",
-                    model_name, tfidf_tag, metrics["f1_phishing"], metrics["roc_auc"], filename,
+                    model_name,
+                    tfidf_tag,
+                    metrics["f1_phishing"],
+                    metrics["roc_auc"],
+                    filename,
                 )
 
     (PROFILES_DIR / "profiles_metrics.json").write_text(json.dumps(results, indent=2))

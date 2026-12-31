@@ -15,12 +15,13 @@ app = FastAPI(
 
 model, le, vectorizer = load_artifacts()
 
+
 @app.get("/health", response_model=HealthResponse)
 def healthy() -> dict:
     return {
         "status": "ok",
         "model_loaded": model is not None and le is not None,
-        }
+    }
 
 
 @app.post("/api/score", response_model=ScoreResponse)
@@ -28,11 +29,12 @@ def score(request: DomainRequest) -> dict:
     result = score_domain(request.domain, model, le, vectorizer)
     return result
 
+
 @app.get("/api/model/metrics", response_model=ModelMetricsResponse)
 def get_model_metrics():
     with open(METRICS_PATH, "r", encoding="utf-8") as f:
         return json.load(f)
 
+
 if __name__ == "__main__":
     uvicorn.run(app, host="127.0.0.1", port=8000)
-     

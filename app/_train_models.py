@@ -8,4 +8,3 @@ from src.ml.train import run_pipeline
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 run_pipeline()
- 

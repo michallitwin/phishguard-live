@@ -8,6 +8,7 @@ from src.features.extractor import extract_features
 FEATURE_COLUMNS: list[str] = MODEL_CONFIG["feature_columns"]
 PHISHING_THRESHOLD: float = MODEL_CONFIG["phishing_threshold"]
 
+
 def load_artifacts() -> tuple:
     """Loads the trained model, label encoder, and TF-IDF vectorizer from disk."""
     model = joblib.load(MODEL_PATH)
@@ -31,7 +32,7 @@ def score_domain(domain: str, model, le, vectorizer) -> dict:
 
     tfidf_vec = vectorizer.transform([domain]).toarray()
     X = np.hstack([structured, tfidf_vec])
-    
+
     # Look up the phishing column from the encoder instead of assuming index 1.
     phishing_idx = list(le.classes_).index("phishing")
     phishing_proba = model.predict_proba(X)[0][phishing_idx]
@@ -42,8 +43,3 @@ def score_domain(domain: str, model, le, vectorizer) -> dict:
         "prediction": label,
         "phishing_probability": round(float(phishing_proba), 3),
     }
-
-
-
-
- 

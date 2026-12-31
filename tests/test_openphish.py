@@ -25,6 +25,7 @@ class FakeResponse:
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch):
     """Any request that a test does not replace fails, so no test can reach the network."""
+
     def blocked(*args, **kwargs):
         raise requests.ConnectionError("network is blocked in tests")
 
@@ -89,9 +90,7 @@ def test_history_adds_only_new_urls_and_keeps_first_seen(history_path):
     old_row = "https://a.example.com/,a.example.com,2020-01-01,openphish"
     history_path.write_text(f"url,domain,first_seen,source\n{old_row}\n", encoding="utf-8")
 
-    stats = update_history(
-        ["https://a.example.com/", "https://b.example.com/", "https://b.example.com/"], history_path
-    )
+    stats = update_history(["https://a.example.com/", "https://b.example.com/", "https://b.example.com/"], history_path)
 
     assert (stats.new, stats.total) == (1, 2)
     rows = load_history(history_path)
