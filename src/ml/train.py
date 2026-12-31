@@ -235,7 +235,7 @@ def run_pipeline(
     logger.info("--- Benchmarking Baseline Models ---")
     baseline_results = evaluate_baselines(X_train, y_train)
 
-    best_model_name = max(baseline_results, key=baseline_results.get)
+    best_model_name = max(baseline_results, key=lambda name: baseline_results[name])
     logger.info("Selected best baseline model: %s", best_model_name)
 
     logger.info("--- Hyperparameter Tuning: %s ---", best_model_name)

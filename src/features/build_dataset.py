@@ -1,4 +1,5 @@
 import random
+from collections.abc import Iterable
 
 import pandas as pd
 
@@ -13,12 +14,12 @@ OUTPUT_PATH = DATASET_PATH
 LEGIT_SAMPLE_SIZE = 2000
 
 
-def build_labeled_rows(domains: set[str], label: str) -> list[dict]:
+def build_labeled_rows(domains: Iterable[str], label: str) -> list[dict]:
     """
-    Extracts features for a set of domains and assigns a specific label.
+    Extracts features for a collection of domains and assigns a specific label.
 
     Args:
-        domains (set[str]): A collection of domain names to process.
+        domains (Iterable[str]): A collection of domain names to process.
         label (str): The classification label (e.g., 'legit' or 'phishing').
 
     Returns:
