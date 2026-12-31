@@ -139,15 +139,25 @@ models/                  # production model, metrics.json, manual test log
 notebooks/eda.ipynb
 docs/                    # PLAN.md (next steps), README screenshot
 tests/
+lefthook.yml             # git hooks
 AGENTS.md                # instructions for coding agents (CLAUDE.md imports it)
 ```
 
 ## ✅ Tests
 
-32 tests: 8 unit tests for the feature extractor, 9 API tests with FastAPI `TestClient` (health check, valid domain, invalid domains → 422, input normalization, metrics) and 15 offline tests for OpenPhish collection and dataset building. CI on GitHub Actions runs Ruff and pytest on pushes to `main` and on pull requests targeting `main`.
+35 tests: 8 unit tests for the feature extractor, 9 API tests with FastAPI `TestClient` (health check, valid domain, invalid domains → 422, input normalization, metrics), 15 offline tests for OpenPhish collection and dataset building, and 3 tests that run the whole Streamlit page with small test models. CI on GitHub Actions runs Ruff (lint and format), mypy and pytest on pushes to `main` and on pull requests targeting `main`.
 
 ```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
 uv run pytest -v
+```
+
+Optional git hooks run Ruff and mypy before each commit and the tests before each push. Enable them once per clone:
+
+```bash
+uv run lefthook install
 ```
 
 ## 👤 Author
