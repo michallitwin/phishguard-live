@@ -137,8 +137,9 @@ src/                     # library code: data/ features/ ml/ api/
 config/                  # features.json, feature_profiles.json, model_config.json
 models/                  # production model, metrics.json, manual test log
 notebooks/eda.ipynb
-docs/                    # README screenshot
+docs/                    # PLAN.md (next steps), README screenshot
 tests/
+AGENTS.md                # instructions for coding agents (CLAUDE.md imports it)
 ```
 
 ## ✅ Tests
