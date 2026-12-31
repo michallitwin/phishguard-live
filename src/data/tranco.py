@@ -28,6 +28,7 @@ def download_tranco_list() -> pd.DataFrame:
 
     return df
 
+
 def load_tranco_domains(force_refresh: bool = False) -> set[str]:
     """
     Loads the Tranco domain list from a local cache or downloads it if missing.
@@ -46,5 +47,3 @@ def load_tranco_domains(force_refresh: bool = False) -> set[str]:
         df.to_csv(CACHE_PATH, index=False)
 
     return set(df["domain"].dropna().astype(str))
-
-

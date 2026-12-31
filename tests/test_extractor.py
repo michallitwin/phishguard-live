@@ -8,13 +8,18 @@ def extractor():
     return DomainFeatureExtractor()
 
 
-
 def test_extract_returns_all_expected_keys(extractor):
     features = extractor.extract("paypal.com")
     expected_keys = {
-        "length", "digits", "hyphens",
-        "brand_sim", "brand_sim_jaro", "brand_sim_seqmatch", "brand_sim_ngram",
-        "suspicious_tld", "keywords",
+        "length",
+        "digits",
+        "hyphens",
+        "brand_sim",
+        "brand_sim_jaro",
+        "brand_sim_seqmatch",
+        "brand_sim_ngram",
+        "suspicious_tld",
+        "keywords",
     }
     assert set(features.keys()) == expected_keys
 
@@ -54,4 +59,4 @@ def test_extract_features_backward_compatible_function():
     features = extract_features("paypal-verify.tk")
     assert isinstance(features, dict)
     assert features["suspicious_tld"] == 1
-    assert features["keywords"] >= 1 
+    assert features["keywords"] >= 1

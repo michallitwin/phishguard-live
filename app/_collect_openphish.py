@@ -19,5 +19,9 @@ except Exception:
 
 logger.info(
     "Fetched %d URLs: %d new, %d rejected (no valid domain). History: %d URLs in %s",
-    stats.fetched, stats.new, stats.rejected, stats.total, PHISHING_HISTORY_PATH,
+    stats.fetched,
+    stats.new,
+    stats.rejected,
+    stats.total,
+    PHISHING_HISTORY_PATH,
 )

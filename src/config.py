@@ -3,6 +3,7 @@
 Every path is built from PROJECT_ROOT (absolute), so scripts work no matter
 which folder they are run from. Import from here instead of redefining paths.
 """
+
 import json
 from pathlib import Path
 
@@ -37,6 +38,4 @@ MODEL_CONFIG = json.loads(MODEL_CONFIG_PATH.read_text(encoding="utf-8"))
 
 # Streamlit demo models (18 variants) are not stored in git; the app downloads
 # them once from this GitHub Release asset when models/profiles/ is empty.
-PROFILE_MODELS_URL = (
-    "https://github.com/michallitwin/phishguard-live/releases/download/profiles-v1/profile_models.zip"
-)
+PROFILE_MODELS_URL = "https://github.com/michallitwin/phishguard-live/releases/download/profiles-v1/profile_models.zip"

@@ -45,11 +45,13 @@ Read both before you plan or change anything. If the documents and the code disa
 ## Before every commit
 
 ```bash
-uvx ruff@0.14.0 check .
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
 uv run pytest
 ```
 
-CI runs the same checks. Tests must not use the network. Never weaken a test to make it pass. Update the README when a change makes it wrong, including the number of tests.
+CI runs the same checks. `uv run lefthook install` sets up git hooks that run Ruff and mypy before a commit and the tests before a push. Tests must not use the network. Never weaken a test to make it pass. Update the README when a change makes it wrong, including the number of tests.
 
 ## Requires approval
 

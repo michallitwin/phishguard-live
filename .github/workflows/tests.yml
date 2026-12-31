@@ -30,8 +30,14 @@ jobs:
         run: uv sync --frozen
 
       - name: Lint with Ruff
-        run: uvx ruff@0.14.0 check .
+        run: uv run ruff check .
 
-      - name: Run unit tests
+      - name: Check formatting with Ruff
+        run: uv run ruff format --check .
+
+      - name: Check types with mypy
+        run: uv run mypy
+
+      - name: Run tests
         run: uv run pytest tests/
          

@@ -1,6 +1,7 @@
 """Web interface for checking domains for phishing indicators.
 Dynamically loads models from models/profiles/ and feature profiles from config/.
 """
+
 import io
 import json
 import sys
@@ -30,6 +31,7 @@ MODEL_OPTIONS = {
     "Random Forest": "random_forest",
     "Gradient Boosting": "gradient_boosting",
 }
+
 
 @st.cache_resource
 def ensure_profile_models() -> None:
@@ -115,4 +117,6 @@ if st.button("Check", type="primary") and domain:
         )
 
 st.divider()
-st.caption(f"Active Model: {selected_model_label} · Profile: {selected_profile} · TF-IDF: {'on' if use_tfidf else 'off'} · Data: OpenPhish + Tranco Top 1M")
+st.caption(
+    f"Active Model: {selected_model_label} · Profile: {selected_profile} · TF-IDF: {'on' if use_tfidf else 'off'} · Data: OpenPhish + Tranco Top 1M"
+)

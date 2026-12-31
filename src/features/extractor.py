@@ -7,9 +7,8 @@ from typing import Any
 import jellyfish
 import Levenshtein
 
-DEFAULT_CONFIG_PATH = (
-    Path(__file__).resolve().parents[2] / "config" / "features.json"
-)
+DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "features.json"
+
 
 def normalize_domain(domain: str) -> str:
     """Returns the domain in the form the model was trained on.
@@ -25,15 +24,11 @@ def normalize_domain(domain: str) -> str:
 class DomainFeatureExtractor:
     """Extracts numerical and lexical features from domain strings."""
 
-    DOMAIN_PATTERN = re.compile(
-        r"^(?=.{5,253}$)(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\.(?!-)[A-Za-z0-9-]{1,63}(?<!-))+$"
-    )
+    DOMAIN_PATTERN = re.compile(r"^(?=.{5,253}$)(?!-)[A-Za-z0-9-]{1,63}(?<!-)(\.(?!-)[A-Za-z0-9-]{1,63}(?<!-))+$")
 
     def __init__(self, config_path: Path | str = DEFAULT_CONFIG_PATH) -> None:
         self.config_path = Path(config_path)
-        self.known_brands, self.suspicious_tlds, self.phishing_keywords = (
-            self._load_config()
-        )
+        self.known_brands, self.suspicious_tlds, self.phishing_keywords = self._load_config()
 
     def is_valid_domain(self, domain: str) -> bool:
         """Checks whether a string is a plausible domain name (has a dot, valid length, no leading/trailing hyphens)."""
@@ -41,9 +36,7 @@ class DomainFeatureExtractor:
 
     def _load_config(self) -> tuple[list[str], set[str], list[str]]:
         if not self.config_path.exists():
-            raise FileNotFoundError(
-                f"Config file not found: {self.config_path}"
-            )
+            raise FileNotFoundError(f"Config file not found: {self.config_path}")
         with open(self.config_path, "r", encoding="utf-8") as f:
             data = json.load(f)
 
@@ -52,6 +45,7 @@ class DomainFeatureExtractor:
             set(data.get("suspicious_tlds", [])),
             data.get("phishing_keywords", []),
         )
+
     def _domain_length(self, domain: str) -> int:
         return len(domain)
 
@@ -65,25 +59,19 @@ class DomainFeatureExtractor:
         domain_core = domain.split(".")[0]
         if not self.known_brands:
             return 0.0
-        return max(
-            Levenshtein.ratio(domain_core, brand) for brand in self.known_brands
-        )
+        return max(Levenshtein.ratio(domain_core, brand) for brand in self.known_brands)
 
     def _brand_similarity_jaro(self, domain: str) -> float:
         domain_core = domain.split(".")[0]
         if not self.known_brands:
             return 0.0
-        return max(
-            jellyfish.jaro_winkler_similarity(domain_core, brand) for brand in self.known_brands
-        )
+        return max(jellyfish.jaro_winkler_similarity(domain_core, brand) for brand in self.known_brands)
 
     def _brand_similarity_seqmatch(self, domain: str) -> float:
         domain_core = domain.split(".")[0]
         if not self.known_brands:
             return 0.0
-        return max(
-            SequenceMatcher(None, domain_core, brand).ratio() for brand in self.known_brands
-        )
+        return max(SequenceMatcher(None, domain_core, brand).ratio() for brand in self.known_brands)
 
     def _brand_similarity_ngram(self, domain: str, n: int = 3) -> float:
         domain_core = domain.split(".")[0]
@@ -91,7 +79,7 @@ class DomainFeatureExtractor:
             return 0.0
 
         def ngrams(s: str) -> set[str]:
-            return set(s[i:i+n] for i in range(len(s) - n + 1)) or {s}
+            return set(s[i : i + n] for i in range(len(s) - n + 1)) or {s}
 
         d_grams = ngrams(domain_core)
         best = 0.0

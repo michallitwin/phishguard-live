@@ -24,7 +24,10 @@ dev = [
     "httpx2>=2.16.0",
     "ipykernel>=7.3.0",
     "jupyter>=1.1.1",
+    "lefthook>=2.3.3",
+    "mypy>=2.5.0",
     "pytest>=9.1.1",
+    "ruff==0.14.0",
 ]
 
 [tool.ruff]
@@ -34,6 +37,17 @@ extend-exclude = ["notebooks"]
 [tool.ruff.lint]
 # E/F = pycodestyle errors + pyflakes, I = import sorting, B = common bugs
 select = ["E4", "E7", "E9", "F", "I", "B"]
+
+[tool.mypy]
+files = ["src", "app"]
+explicit_package_bases = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+# These libraries are used without type stubs.
+[[tool.mypy.overrides]]
+module = ["joblib.*", "pandas.*", "sklearn.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
